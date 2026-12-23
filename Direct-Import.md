@@ -1,8 +1,12 @@
-This guide is for tracker sites that want to accept pulls, and optionally the
-inventory and achievements, straight from the NTE History Exporter GUI. Normally the user downloads export files and drags them into
-your import page. With direct import, the user clicks **Import in &lt;your site&gt;**
-and the GUI sends the capture and opens your site on it, with no files involved.
-The encrypted package it sends is called a drop.
+Normally, a user saves export files and drags them into your import page. With direct
+import, they click your site's button in the app, which sends the capture and opens your
+site on it. The encrypted package it sends is called a drop.
+
+A drop can hold pull history, achievements and inventory items. To support it, you need:
+
+1. An [upload endpoint](#upload) that [stores drops for a few minutes](#what-your-server-needs).
+2. A [page that collects, decrypts and imports them](#what-your-page-needs).
+3. [An entry in the exporter](#get-your-site-added).
 
 Chiz.Pink is the working example. Its endpoint is `https://chiz.pink/api/import-drop`.
 
@@ -46,30 +50,22 @@ The exports from the latest capture, one per banner, in one JSON document:
 { "version": 1, "exports": [{ "format": "nte-history-export", "...": "..." }] }
 ```
 
-Each pull export is exactly what the exporter writes to an export file. See
-[export-format.md](Export-Format). The JSON is compact, with no indentation.
+The JSON is compact, with no indentation. Your entry in the exporter decides which of
+these you get:
 
-A site can opt in to the inventory with `"inventory": True`. It is then one more
-entry, with `"format": "nte-inventory-export"`:
+| `format` | Sent | Contents |
+| -------- | ---- | -------- |
+| `nte-history-export` | Always, except banners you skip | The [history file](Export-Format#pull-history) |
+| `nte-achievement-export` | If you ask for it | The [achievement file](Export-Format#achievements) |
+| `nte-inventory-export` | If you ask for it | The [inventory file](Export-Format#inventory) without `characters`, `arcs` and `equipment` |
 
-```json
-{ "format": "nte-inventory-export", "scan": { "...": "..." }, "items": ["..."] }
-```
-
-It is the [inventory file](Export-Format) without `characters`, `arcs` and
-`equipment`. `scan` is unchanged, so it still counts those and carries any
-`warnings`. Check them before treating an absent item as zero.
-
-`"achievements": True` adds the achievements the same way, with
-`"format": "nte-achievement-export"`. This entry is exactly the
-[achievement file](Export-Format).
-
-Tell the entries apart by `format`, ignore ones you don't know, and don't rely on
-their order. The user picks what to capture, so a drop can hold any of these without
-the others, including no pull exports at all.
-
-A site can ask for some banners to be left out. For example, Chiz.Pink doesn't
-receive Mystery Box exports. If that leaves nothing to send, no drop is sent.
+- Tell entries apart by `format`, ignore any you don't know, and don't rely on their
+  order.
+- The user picks what to capture, so a drop can hold any of these without the others,
+  including no pulls at all.
+- The inventory's `scan` still counts the parts that were left out. Check its `warnings`
+  before treating an absent item as zero.
+- If there's nothing your site takes, no drop is sent.
 
 ### Encryption
 
@@ -246,7 +242,7 @@ Before asking to be added, check that:
 - [ ] The production URL works, not only your dev server. Rewrites and proxies are
       the part most likely to differ.
 
-## Getting your site added
+## Get your site added
 
 The GUI's tracker buttons are listed in
 [`src/nte_history_exporter/gui/trackers.py`](https://github.com/RishiMenon2004/nte-exporter/blob/main/src/nte_history_exporter/gui/trackers.py).
@@ -267,7 +263,7 @@ A site with direct import has a `drop` setting:
 ```
 
 To try it, add your entry with your dev server's URLs and run the GUI from source
-(see [gui.md](Desktop-GUI)). After a capture, your button sends the drop. If it falls
+(see [Development](Development)). After a capture, your button sends the drop. If it falls
 back to the folder instead, the log says why.
 
 When it works, open an issue or a pull request with the entry. Include your

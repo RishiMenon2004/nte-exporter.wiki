@@ -2,17 +2,22 @@
 
 - [Home](Home)
 
-#### Usage
+#### Build a tracker
+- [Export format](Export-Format)
+- [Direct import](Direct-Import)
+
+#### Work on the exporter
+- [Development](Development)
+- [Architecture](Architecture)
 - [Desktop GUI](Desktop-GUI)
-- [Command-Line Usage](Command-Line-Usage)
+- [Mapping updates](Mapping-Updates)
+- [Building and releasing](Packaging)
+
+#### Fix decoding
+- [Debugging captures](Capture-Diagnostics)
+- [Packet format](Packet-Format)
 - [Limitations](Limitations)
 
-#### Trackers & Exports
-- [Export Format](Export-Format)
-- [Direct Import](Direct-Import)
-
-#### Developers
-- [Packaging](Packaging)
-- [Mapping Updates](Mapping-Updates)
-- [Capture Diagnostics](Capture-Diagnostics)
-- [Packet Format](Packet-Format)
+#### Use the exporter
+- [Installation](Installation)
+- [Command line](Command-Line-Usage)
